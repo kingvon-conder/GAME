@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #22d3ee, #06b6d4);
+      color: #0f172a;
+    }
+
+    .game {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 30px;
+      border-radius: 20px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: #0ea5e9;
+      color: white;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: #0284c7;
+      transform: scale(1.05);
+    }
+
+    .result {
+      margin: 15px 0;
+      font-size: 18px;
+      font-weight: bold;
+      min-height: 24px;
+    }
+
+    .moves {
+      font-size: 14px;
+      margin-bottom: 15px;
+      color: #334155;
+    }
+
+    .score {
+      font-size: 15px;
+      background: #e0f2fe;
+      padding: 10px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <h1>Rock Paper Scissors</h1>
+
+    <div class="buttons">
+      <button onclick="play('rock')">🪨 Rock</button>
+      <button onclick="play('paper')">📄 Paper</button>
+      <button onclick="play('scissors')">✂️ Scissors</button>
+      <button onclick="resetGame()">🔄 Reset</button>
+    </div>
+
+    <div class="result" id="result">Make your move!</div>
+    <div class="moves" id="moves"></div>
+
+    <div class="score" id="score">
+      Wins: 0 | Ties: 0 | Losses: 0
+    </div>
+  </div>
+
+  <script>
+  
+  
+  let score = JSON.parse(localStorage.getItem("rps-score")) || {
+    wins: 0,
+    ties: 0,
+    losses: 0
+  };
+
+  let wins = score.wins;
+  let ties = score.ties;
+  let losses = score.losses;
+
+  function play(playerMove) {
+    const choices = ['rock', 'paper', 'scissors'];
+    const computerMove = choices[Math.floor(Math.random() * choices.length)];
+
+    let resultText = '';
+
+    if (playerMove === computerMove) {
+      ties++;
+      resultText = "It's a tie 🤝";
+    } else if (
+      (playerMove === 'rock' && computerMove === 'scissors') ||
+      (playerMove === 'paper' && computerMove === 'rock') ||
+      (playerMove === 'scissors' && computerMove === 'paper')
+    ) {
+      wins++;
+      resultText = "You win 🎉";
+    } else {
+      losses++;
+      resultText = "You lose 😢";
+    }
+
+   
+    localStorage.setItem(
+      "rps-score",
+      JSON.stringify({ wins, ties, losses })
+    );
+
+    document.getElementById('result').textContent = resultText;
+    document.getElementById('moves').textContent = `You chose ${playerMove}, computer chose ${computerMove}.`;
+    updateScore();
+  }
+
+  function updateScore() {
+    document.getElementById('score').textContent = `Wins: ${wins} | Ties: ${ties} | Losses: ${losses}`;
+  }
+
+  function resetGame() {
+    wins = 0;
+    ties = 0;
+    losses = 0;
+
+   
+    localStorage.removeItem("rps-score");
+
+    document.getElementById('result').textContent = 'Make your move!';
+    document.getElementById('moves').textContent = '';
+    updateScore();
+  }
+  
+
+  updateScore();
+</script>
+</body>
+</html>
